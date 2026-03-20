@@ -1,0 +1,174 @@
+<view class="container">
+  <!-- 标题区 -->
+  <view class="header">
+    <text class="title">五运六气推算</text>
+    <text class="subtitle">基于《黄帝内经》运气学理论</text>
+    </view>
+
+  <!-- 当前年份信息卡片 -->
+  <view class="current-year-card">
+    <view class="year-header">
+      <text class="current-year">{{currentYear}}年</text>
+      <text class="current-ganzhi">{{yearInfo.ganZhi}}</text>
+    </view>
+    
+    <view class="divider"></view>
+    
+    <view class="info-grid">
+      <view class="info-item">
+        <text class="label">中运（五运）</text>
+        <text class="value {{yearInfo.wuYun.type === '太过' ? 'yang' : 'yin'}}">
+          {{yearInfo.wuYun.wuxing}}运{{yearInfo.wuYun.type}}
+        </text>
+      </view>
+      
+      <view class="info-item">
+        <text class="label">司天之气</text>
+        <text class="value" style="color: {{yearInfo.healthAdvice.color}}">
+          {{yearInfo.sitian}}
+        </text>
+      </view>
+      
+      <view class="info-item">
+        <text class="label">在泉之气</text>
+        <text class="value">{{yearInfo.zaiquan}}</text>
+      </view>
+      
+      <view class="info-item">
+        <text class="label">正化/对化</text>
+        <text class="value">{{yearInfo.zhengDui.type}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 年份选择器 -->
+  <view class="picker-section">
+    <text class="section-title">查询年份</text>
+    <picker mode="date" fields="year" value="{{selectedYear}}" bindchange="onYearChange">
+      <view class="picker-btn">
+        <text>{{selectedYear}}年</text>
+        <text class="arrow">▼</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 查询结果 -->
+  <view class="result-card" wx:if="{{showResult}}">
+    <view class="card-title">{{selectedYear}}年五运六气详情</view>
+    
+    <view class="result-section">
+      <view class="section-name">干支信息</view>
+      <view class="tag-group">
+        <view class="tag primary">{{resultInfo.ganZhi}}</view>
+        <view class="tag">{{resultInfo.gan}}（{{resultInfo.wuYun.type}}）</view>
+        <view class="tag">{{resultInfo.zhi}}</view>
+      </view>
+    </view>
+
+    <view class="result-section">
+      <view class="section-name">五运六气</view>
+      <view class="detail-list">
+        <view class="detail-item">
+          <text class="detail-label">五运：</text>
+          <text class="detail-value {{resultInfo.wuYun.type === '太过' ? 'text-yang' : 'text-yin'}}">
+            {{resultInfo.wuYun.wuxing}}运{{resultInfo.wuYun.type}}（数：{{resultInfo.wuYun.number}}）
+          </text>
+        </view>
+        <view class="detail-item">
+          <text class="detail-label">司天：</text>
+          <text class="detail-value" style="color: {{resultInfo.healthAdvice.color}}">
+            {{resultInfo.sitian}}（{{resultInfo.shuxing}}）
+          </text>
+        </view>
+        <view class="detail-item">
+          <text class="detail-label">在泉：</text>
+          <text class="detail-value">{{resultInfo.zaiquan}}</text>
+        </view>
+        <view class="detail-item">
+          <text class="detail-label">化数：</text>
+          <text class="detail-value">{{resultInfo.huaShu}}（{{resultInfo.zhengDui.type === '正化' ? '本-生数' : '标-成数'}}）</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 健康建议 -->
+    <view class="result-section">
+      <view class="section-name">
+        <text class="icon">💊</text>
+        养生建议
+      </view>
+      <view class="health-card" style="border-left-color: {{resultInfo.healthAdvice.color}}">
+        <view class="health-item">
+          <text class="health-label">当令脏腑：</text>
+          <text class="health-value">{{resultInfo.healthAdvice.zangfu}}</text>
+        </view>
+        <view class="health-item">
+          <text class="health-label">易发症状：</text>
+          <text class="health-value">{{resultInfo.healthAdvice.zhengzhuang}}</text>
+        </view>
+        <view class="health-item">
+          <text class="health-label">食疗推荐：</text>
+          <text class="health-value">{{resultInfo.healthAdvice.shiliao}}</text>
+        </view>
+        <view class="health-item">
+          <text class="health-label">养生要点：</text>
+          <text class="health-value">{{resultInfo.healthAdvice.yangsheng}}</text>
+        </view>
+        <view class="health-item warning">
+          <text class="health-label">禁忌注意：</text>
+          <text class="health-value">{{resultInfo.healthAdvice.jinji}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 正化对化说明 -->
+    <view class="result-section">
+      <view class="section-name">气化特征</view>
+      <view class="desc-box {{resultInfo.zhengDui.type === '正化' ? 'zheng' : 'dui'}}">
+        <text class="desc-title">{{resultInfo.zhengDui.type}}</text>
+        <text class="desc-content">{{resultInfo.zhengDui.desc}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 调理方案入口（tabBar 页无法用 url 传参，通过 globalData 传递年份） -->
+  <view class="plan-entry-section" wx:if="{{showResult}}" bindtap="goToPlanWithYear" data-year="{{selectedYear}}">
+    <view class="plan-entry">
+      <view class="entry-icon">💊</view>
+      <view class="entry-content">
+        <text class="entry-title">查看双轨调理方案</text>
+        <text class="entry-desc">{{selectedYear}}年药疗+食疗综合方案</text>
+      </view>
+      <view class="entry-arrow">→</view>
+    </view>
+  </view>
+
+  <!-- 快速导航（均为 tabBar 页，统一使用 switchTab 跳转） -->
+  <view class="nav-section">
+    <view class="nav-title">快捷功能</view>
+    <view class="nav-grid">
+      <view class="nav-item" bindtap="goToPlanTab">
+        <view class="nav-icon" style="background: linear-gradient(135deg, #e74c3c 0%, #f39c12 100%);">💊</view>
+        <text class="nav-text">调理方案</text>
+      </view>
+      <view class="nav-item" bindtap="goToCalendarTab">
+        <view class="nav-icon" style="background: #e74c3c;">📅</view>
+        <text class="nav-text">年历查询</text>
+      </view>
+      <view class="nav-item" bindtap="goToCalcTab">
+        <view class="nav-icon" style="background: #3498db;">🧮</view>
+        <text class="nav-text">刻中推算</text>
+      </view>
+      <view class="nav-item" bindtap="goToKnowledgeTab">
+        <view class="nav-icon" style="background: #27ae60;">📚</view>
+        <text class="nav-text">理论知识</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 版权信息 -->
+  <view class="footer">
+    <text>Copyright © 2026 五运六气推算小程序版权所有</text>
+    <text>开发人：中医师彭海龙</text>
+  </view>
+</view>

@@ -1,0 +1,207 @@
+<view class="container">
+  <view class="header">
+    <text class="title">五运六气知识库</text>
+    <text class="subtitle">《黄帝内经》运气学理论体系</text>
+  </view>
+
+  <!-- 知识分类导航 -->
+  <view class="nav-tabs">
+    <view class="tab {{activeTab === 'base' ? 'active' : ''}}" bindtap="switchTab" data-tab="base">
+      基础理论
+    </view>
+    <view class="tab {{activeTab === 'wuyun' ? 'active' : ''}}" bindtap="switchTab" data-tab="wuyun">
+      五运详解
+    </view>
+    <view class="tab {{activeTab === 'liuqi' ? 'active' : ''}}" bindtap="switchTab" data-tab="liuqi">
+      六气详解
+    </view>
+    <view class="tab {{activeTab === 'calc' ? 'active' : ''}}" bindtap="switchTab" data-tab="calc">
+      推算方法
+    </view>
+  </view>
+
+  <!-- 基础理论 -->
+  <view class="content-panel" wx:if="{{activeTab === 'base'}}">
+    <view class="panel-title">什么是五运六气</view>
+    <view class="panel-content">
+      <text class="para">五运六气是中医运气学的核心理论，是古人用以模拟天地能量动态变化的精密数学模型。它通过天干地支、五行生克等理论，预测自然气候变化、万物生成规律以及人体健康状态。</text>
+      
+      <view class="sub-title">核心概念</view>
+      <view class="concept-list">
+        <view class="concept-item">
+          <view class="concept-name">五运</view>
+          <view class="concept-desc">木、火、土、金、水五行的运动规律，由天干决定。描述天地间气的周流回复，影响气候、万物生成和人体健康。</view>
+        </view>
+        <view class="concept-item">
+          <view class="concept-name">六气</view>
+          <view class="concept-desc">风、热、火、湿、燥、寒六种气候变化，由地支决定。描述一年中气候的周期性变化规律。</view>
+        </view>
+        <view class="concept-item">
+          <view class="concept-name">司天在泉</view>
+          <view class="concept-desc">司天主管上半年气候，在泉主管下半年气候。二者相互配合，形成完整的气候周期。</view>
+        </view>
+      </view>
+
+      <view class="sub-title">天干地支速查</view>
+      <view class="table-card">
+        <view class="table-row header">
+          <text class="cell">天干</text>
+          <text class="cell">五行</text>
+          <text class="cell">阴阳</text>
+        </view>
+        <view class="table-row" wx:for="{{tianganTable}}" wx:key="gan">
+          <text class="cell">{{item.gan}}</text>
+          <text class="cell">{{item.wuxing}}</text>
+          <text class="cell {{item.yinyang === '阳' ? 'yang' : 'yin'}}">{{item.yinyang}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 五运详解 -->
+  <view class="content-panel" wx:if="{{activeTab === 'wuyun'}}">
+    <view class="panel-title">五运系统</view>
+    <view class="panel-content">
+      <view class="wuyun-card" wx:for="{{wuyunList}}" wx:key="wuxing" style="border-left-color: {{item.color}}">
+        <view class="wuyun-header">
+          <text class="wuyun-name" style="color: {{item.color}}">{{item.wuxing}}运</text>
+          <text class="wuyun-tiangan">{{item.tiangan}}</text>
+        </view>
+        <view class="wuyun-body">
+          <view class="info-line">
+            <text class="info-label">太过之年：</text>
+            <text class="info-value">{{item.taiguo}}</text>
+          </view>
+          <view class="info-line">
+            <text class="info-label">不及之年：</text>
+            <text class="info-value">{{item.buji}}</text>
+          </view>
+          <view class="info-line">
+            <text class="info-label">生数/成数：</text>
+            <text class="info-value">{{item.sheng}}/{{item.cheng}}</text>
+          </view>
+          <view class="info-line">
+            <text class="info-label">特征：</text>
+            <text class="info-value">{{item.feature}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 六气详解 -->
+  <view class="content-panel" wx:if="{{activeTab === 'liuqi'}}">
+    <view class="panel-title">六气系统</view>
+    <view class="panel-content">
+      <view class="liuqi-card" wx:for="{{liuqiList}}" wx:key="name" style="background: {{item.bgColor}}">
+        <view class="liuqi-header">
+          <text class="liuqi-name">{{item.name}}</text>
+          <text class="liuqi-dizhi">{{item.dizhi}}</text>
+        </view>
+        <view class="liuqi-body">
+          <view class="info-line">
+            <text class="info-label">属性：</text>
+            <text class="info-value">{{item.shuxing}}</text>
+          </view>
+          <view class="info-line">
+            <text class="info-label">本位：</text>
+            <text class="info-value">{{item.benwei}}</text>
+          </view>
+          <view class="info-line">
+            <text class="info-label">生数/成数：</text>
+            <text class="info-value">{{item.sheng}}/{{item.cheng}}</text>
+          </view>
+          <view class="info-line">
+            <text class="info-label">当令脏腑：</text>
+            <text class="info-value">{{item.zangfu}}</text>
+          </view>
+          <view class="info-line">
+            <text class="info-label">常见病症：</text>
+            <text class="info-value">{{item.bingzheng}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="sub-title">司天在泉对照表</view>
+      <view class="table-card">
+        <view class="table-row header">
+          <text class="cell">年支</text>
+          <text class="cell">司天（上）</text>
+          <text class="cell">在泉（下）</text>
+        </view>
+        <view class="table-row" wx:for="{{sitianTable}}" wx:key="dizhi">
+          <text class="cell">{{item.dizhi}}</text>
+          <text class="cell">{{item.sitian}}</text>
+          <text class="cell">{{item.zaiquan}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 推算方法 -->
+  <view class="content-panel" wx:if="{{activeTab === 'calc'}}">
+    <view class="panel-title">推算方法</view>
+    <view class="panel-content">
+      <view class="sub-title">日下刻中之数（十六步法）</view>
+      <text class="para">这是《占候气运纪篇》的核心算法，用于计算气运交接的精确时刻。历元为公元664年。</text>
+      
+      <view class="steps-list">
+        <view class="step-card" wx:for="{{calcSteps}}" wx:key="index">
+          <view class="step-num">{{item.step}}</view>
+          <view class="step-content">
+            <text class="step-title">{{item.title}}</text>
+            <text class="step-desc">{{item.desc}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="sub-title">正化与对化</view>
+      <view class="compare-box">
+        <view class="compare-item zheng">
+          <view class="compare-title">正化</view>
+          <view class="compare-content">
+            <text>司天之气位于其本位方位</text>
+            <text>气盛而实，胜而不复</text>
+            <text>从本取生数</text>
+          </view>
+        </view>
+        <view class="compare-item dui">
+          <view class="compare-title">对化</view>
+          <view class="compare-content">
+            <text>司天之气位于相对方位</text>
+            <text>气盛而不实，胜而有复</text>
+            <text>从标取成数</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="sub-title">特殊年份类型</view>
+      <view class="type-list">
+        <view class="type-item">
+          <text class="type-name">天符</text>
+          <text class="type-desc">五运与司天同气，气更盛，灾更重</text>
+        </view>
+        <view class="type-item">
+          <text class="type-name">岁会</text>
+          <text class="type-desc">年支与五运同五行，气平和</text>
+        </view>
+        <view class="type-item">
+          <text class="type-name">同天符</text>
+          <text class="type-desc">五运与司天五行相同</text>
+        </view>
+        <view class="type-item">
+          <text class="type-name">太一天符</text>
+          <text class="type-desc">年干、年支、司天三者同气，气极盛</text>
+        </view>
+      </view>
+
+      <view class="sub-title">参考资料</view>
+      <view class="ref-list">
+        <text class="ref-item">《黄帝内经·素问》运气七篇大论</text>
+        <text class="ref-item">《素问六气玄珠密语》王冰著</text>
+        <text class="ref-item">《天元玉册》启元子著</text>
+        <text class="ref-item">《天元纪大论》</text>
+      </view>
+    </view>
+  </view>
+</view>

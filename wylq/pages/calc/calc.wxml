@@ -1,0 +1,277 @@
+<view class="container">
+  <view class="header">
+    <text class="title">日下刻中推算</text>
+    <text class="subtitle">《占候气运纪篇》十六步算法</text>
+  </view>
+
+  <!-- 输入区 -->
+  <view class="input-section">
+    <view class="input-title">选择日期</view>
+    <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+      <view class="date-picker">
+        <text class="date-text">{{selectedDate}}</text>
+        <text class="date-icon">📅</text>
+      </view>
+    </picker>
+    
+    <view class="lunar-info" wx:if="{{lunarDate}}">
+      <text class="lunar-label">农历：</text>
+      <text class="lunar-text">{{lunarDate}}</text>
+    </view>
+  </view>
+
+  <!-- 推算按钮 -->
+  <button class="calc-btn" bindtap="calculate">开始推算</button>
+
+  <!-- 计算结果 -->
+  <view class="result-section" wx:if="{{result}}">
+    <view class="result-card">
+      <view class="result-title">推算结果</view>
+      
+      <!-- 核心结果 -->
+      <view class="main-result">
+        <view class="result-item highlight">
+          <text class="item-name">日下刻中之数</text>
+          <text class="item-value">{{result.ke}}刻</text>
+        </view>
+        <view class="result-item">
+          <text class="item-name">对应现代时间</text>
+          <text class="item-value time">{{result.timeStr}}</text>
+        </view>
+        <view class="result-item">
+          <text class="item-name">气运阶段</text>
+          <text class="item-value phase">{{result.shichen.name}} - {{result.shichen.phase}}</text>
+        </view>
+      </view>
+
+      <!-- 望气指导 -->
+      <view class="wangqi-section">
+        <view class="section-name">💨 望气指南</view>
+        <view class="wangqi-content">
+          <view class="wangqi-item">
+            <text class="wq-label">望气时间：</text>
+            <text class="wq-value">{{result.timeStr}}（{{result.shichen.desc}}）</text>
+          </view>
+          <view class="wangqi-item">
+            <text class="wq-label">面向方位：</text>
+            <text class="wq-value">{{jiGong}}</text>
+          </view>
+          <view class="wangqi-item">
+            <text class="wq-label">气色判断：</text>
+            <text class="wq-value">{{result.shichen.phase}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 五运六气预测 -->
+      <view class="prediction-section" wx:if="{{result.prediction}}">
+        <view class="prediction-header" bindtap="togglePrediction">
+          <text class="section-name">🔮 五运六气预测</text>
+          <text class="toggle-icon">{{showPrediction ? '▼' : '▶'}}</text>
+        </view>
+        
+        <view class="prediction-content" wx:if="{{showPrediction}}">
+          <!-- 化数 -->
+          <view class="pred-block">
+            <view class="pred-title">📊 化数</view>
+            <view class="pred-item">
+              <text class="pred-label">生数：</text>
+              <text class="pred-value">{{result.prediction.huaShu.sheng}}</text>
+            </view>
+            <view class="pred-item">
+              <text class="pred-label">成数：</text>
+              <text class="pred-value">{{result.prediction.huaShu.cheng}}</text>
+            </view>
+            <view class="pred-desc">{{result.prediction.huaShu.desc}}</view>
+          </view>
+
+          <!-- 年份特症 -->
+          <view class="pred-block">
+            <view class="pred-title">📅 年份特症</view>
+            <view class="pred-text">{{result.prediction.yearFeature}}</view>
+          </view>
+
+          <!-- 民病 -->
+          <view class="pred-block">
+            <view class="pred-title">🏥 民病预测</view>
+            <view class="pred-text">{{result.prediction.minBing}}</view>
+          </view>
+
+          <!-- 气候预测 -->
+          <view class="pred-block">
+            <view class="pred-title">🌤️ 四季气候</view>
+            <view class="climate-item">
+              <text class="climate-season">春：</text>
+              <text class="climate-desc">{{result.prediction.climate.spring}}</text>
+            </view>
+            <view class="climate-item">
+              <text class="climate-season">夏：</text>
+              <text class="climate-desc">{{result.prediction.climate.summer}}</text>
+            </view>
+            <view class="climate-item">
+              <text class="climate-season">秋：</text>
+              <text class="climate-desc">{{result.prediction.climate.autumn}}</text>
+            </view>
+            <view class="climate-item">
+              <text class="climate-season">冬：</text>
+              <text class="climate-desc">{{result.prediction.climate.winter}}</text>
+            </view>
+          </view>
+
+          <!-- 物候预测 -->
+          <view class="pred-block">
+            <view class="pred-title">🌿 物候预测</view>
+            <view class="pred-subtitle">植物</view>
+            <view class="pred-text">{{result.prediction.wuHou.plants}}</view>
+            <view class="pred-subtitle">动物</view>
+            <view class="pred-text">{{result.prediction.wuHou.animals}}</view>
+            <view class="pred-subtitle">地理</view>
+            <view class="pred-text">{{result.prediction.wuHou.geography}}</view>
+          </view>
+
+          <!-- 病候预测 -->
+          <view class="pred-block">
+            <view class="pred-title">💊 六气病候</view>
+            <view class="binghou-item">{{result.prediction.bingHou.season1}}</view>
+            <view class="binghou-item">{{result.prediction.bingHou.season2}}</view>
+            <view class="binghou-item">{{result.prediction.bingHou.season3}}</view>
+            <view class="binghou-item">{{result.prediction.bingHou.season4}}</view>
+            <view class="binghou-item">{{result.prediction.bingHou.season5}}</view>
+            <view class="binghou-item">{{result.prediction.bingHou.season6}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 计算步骤详解 -->
+    <view class="steps-section">
+      <view class="steps-header" bindtap="toggleSteps">
+        <text class="steps-title">📐 计算步骤详解</text>
+        <text class="toggle-icon">{{showSteps ? '▼' : '▶'}}</text>
+      </view>
+      
+      <view class="steps-content" wx:if="{{showSteps}}">
+        <view class="step-item">
+          <view class="step-num">1</view>
+          <view class="step-body">
+            <text class="step-name">积年乃减其一</text>
+            <text class="step-formula">积年 = {{year}} - 664 = {{result.steps.step1 + 1}}；减一得 {{result.steps.step1}}</text>
+          </view>
+        </view>
+        
+        <view class="step-item">
+          <view class="step-num">2</view>
+          <view class="step-body">
+            <text class="step-name">次七因之</text>
+            <text class="step-formula">{{result.steps.step1}} × 7 = {{result.steps.step2}}</text>
+          </view>
+        </view>
+        
+        <view class="step-item">
+          <view class="step-num">3</view>
+          <view class="step-body">
+            <text class="step-name">次十九除之（得闰数）</text>
+            <text class="step-formula">{{result.steps.step2}} ÷ 19 = {{result.steps.step3}} 余 {{result.steps.runShu}}；闰数 = {{result.steps.runShu}}</text>
+          </view>
+        </view>
+        
+        <view class="step-item">
+          <view class="step-num">4</view>
+          <view class="step-body">
+            <text class="step-name">次十二乘之</text>
+            <text class="step-formula">{{result.steps.step3}} × 12 = {{result.steps.step4}}</text>
+          </view>
+        </view>
+        
+        <view class="step-item">
+          <view class="step-num">5</view>
+          <view class="step-body">
+            <text class="step-name">乘后却加入闰数</text>
+            <text class="step-formula">{{result.steps.step4}} + {{result.steps.runShu}} = {{result.steps.step5}}</text>
+          </view>
+        </view>
+        
+        <view class="step-item">
+          <view class="step-num">6</view>
+          <view class="step-body">
+            <text class="step-name">后加入本月数</text>
+            <text class="step-formula">{{result.steps.step5}} + {{month}}（月）= {{result.steps.step6}}</text>
+          </view>
+        </view>
+        
+        <view class="step-item">
+          <view class="step-num">7</view>
+          <view class="step-body">
+            <text class="step-name">次下位别张之，半之</text>
+            <text class="step-formula">取{{result.steps.step6}}后两位{{result.steps.step6 % 100}}，半之得 {{result.steps.step7}}</text>
+          </view>
+        </view>
+        
+        <view class="step-item">
+          <view class="step-num">8</view>
+          <view class="step-body">
+            <text class="step-name">次出却闰数，虚去五行</text>
+            <text class="step-formula">{{result.steps.step7}} - {{result.steps.runShu}} - 5 = {{result.steps.step8}}</text>
+          </view>
+        </view>
+        
+        <view class="step-item">
+          <view class="step-num">11</view>
+          <view class="step-body">
+            <text class="step-name">后加月下令日</text>
+            <text class="step-formula">{{result.steps.step8}} + {{day}}（日）= {{result.steps.step11}}</text>
+          </view>
+        </view>
+        
+        <view class="step-item">
+          <view class="step-num">12</view>
+          <view class="step-body">
+            <text class="step-name">次六十去之</text>
+            <text class="step-formula">{{result.steps.step11}} ÷ 60 余 {{result.steps.step12}}</text>
+          </view>
+        </view>
+        
+        <view class="step-item">
+          <view class="step-num">13</view>
+          <view class="step-body">
+            <text class="step-name">乃百乘之，又八十七去之</text>
+            <text class="step-formula">{{result.steps.step12}} × 100 = {{result.steps.step12 * 100}}；÷ 87 余 {{result.steps.step13}}</text>
+          </view>
+        </view>
+        
+        <view class="step-item">
+          <view class="step-num">14</view>
+          <view class="step-body">
+            <text class="step-name">乃加入运数（{{wuYun.type}}用{{wuYun.type === '太过' ? '成' : '生'}}数）</text>
+            <text class="step-formula">{{result.steps.step13}} + {{wuYun.number}}（{{wuYun.wuxing}}运{{wuYun.type}}）= {{result.steps.step14}}</text>
+          </view>
+        </view>
+        
+        <view class="step-item">
+          <view class="step-num">15</view>
+          <view class="step-body">
+            <text class="step-name">阴阳调整</text>
+            <text class="step-formula">{{ganZhi.gan}}为{{wuYun.isYang ? '阳' : '阴'}}年，{{result.steps.step14}}为{{result.steps.step14 % 2 === 0 ? '偶' : '奇'}}数，调整后得 {{result.steps.result}}</text>
+          </view>
+        </view>
+        
+        <view class="step-item final">
+          <view class="step-num">16</view>
+          <view class="step-body">
+            <text class="step-name">日下刻中之数</text>
+            <text class="step-formula final-result">{{result.steps.result}} 刻</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 说明文字 -->
+    <view class="note-section">
+      <view class="note-title">📖 说明</view>
+      <text class="note-text">1. 历元为公元664年，计算时需先减一调整起点</text>
+      <text class="note-text">2. 1刻 = 14.4分钟，100刻为1日</text>
+      <text class="note-text">3. 太过之运用成数，不及之运用生数</text>
+      <text class="note-text">4. 阳年逢偶数加一，阴年逢奇数减一</text>
+    </view>
+  </view>
+</view>

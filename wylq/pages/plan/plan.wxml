@@ -1,0 +1,281 @@
+<view class="container">
+  <!-- 标题区 -->
+  <view class="header">
+    <text class="title">双轨调理方案</text>
+    <text class="subtitle">药疗+食疗 · 因时施治</text>
+  </view>
+
+  <!-- 年份和体质选择 -->
+  <view class="selector-section">
+    <view class="selector-row">
+      <view class="selector-item">
+        <text class="selector-label">选择年份</text>
+        <picker mode="date" fields="year" value="{{selectedYear}}" bindchange="onYearChange">
+          <view class="picker-btn">
+            <text>{{selectedYear}}年</text>
+            <text class="arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+      
+      <view class="selector-item">
+        <text class="selector-label">您的体质</text>
+        <picker mode="selector" range="{{constitutionNames}}" value="{{constitutionIndex}}" bindchange="onConstitutionChange">
+          <view class="picker-btn">
+            <text>{{selectedConstitution.name}}</text>
+            <text class="arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+    
+    <view class="constitution-desc" wx:if="{{selectedConstitution.key !== 'pinghe'}}">
+      <text class="desc-text">{{selectedConstitution.desc}}，已为您调整方案：{{plan.adjustment}}</text>
+    </view>
+  </view>
+
+  <!-- 当前年份运气信息 -->
+  <view class="year-info-card" wx:if="{{plan}}">
+    <view class="year-header">
+      <text class="year-text">{{plan.year}}年</text>
+      <text class="ganzhi-text">{{plan.ganZhi}}</text>
+    </view>
+    
+    <view class="yunqi-grid">
+      <view class="yunqi-item">
+        <text class="label">五运</text>
+        <text class="value {{plan.wuYun.type === '太过' ? 'taiguo' : 'buji'}}">
+          {{plan.wuYun.wuxing}}运{{plan.wuYun.type}}
+        </text>
+      </view>
+      <view class="yunqi-item">
+        <text class="label">司天</text>
+        <text class="value" style="color: {{plan.healthAdvice.color}}">
+          {{plan.sitian}}
+        </text>
+      </view>
+      <view class="yunqi-item">
+        <text class="label">在泉</text>
+        <text class="value">{{plan.zaiquan}}</text>
+      </view>
+      <view class="yunqi-item">
+        <text class="label">气化</text>
+        <text class="value {{plan.zhengDui.type === '正化' ? 'zhenghua' : 'duihua'}}">
+          {{plan.zhengDui.type}}
+        </text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 双轨干预体系说明 -->
+  <view class="system-intro" wx:if="{{plan}}">
+    <view class="intro-title">🎯 双轨干预体系</view>
+    <view class="intro-cards">
+      <view class="intro-card medication">
+        <view class="card-icon">💊</view>
+        <text class="card-title">药疗体系</text>
+        <text class="card-desc">三因司天方</text>
+        <text class="card-feature">药效强 · 起效快</text>
+      </view>
+      <view class="intro-card diet">
+        <view class="card-icon">🥣</view>
+        <text class="card-title">食疗体系</text>
+        <text class="card-desc">岁谷间谷</text>
+        <text class="card-feature">药效温和 · 调养为主</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 药疗方案 -->
+  <view class="section medication-section" wx:if="{{plan && plan.medication.wuyunFang}}">
+    <view class="section-header">
+      <text class="section-icon">💊</text>
+      <text class="section-title">药疗方案</text>
+    </view>
+    
+    <!-- 五运方（全年基础） -->
+    <view class="fang-card wuyun-fang">
+      <view class="fang-header" style="background: {{plan.medication.wuyunFang.color}}">
+        <text class="fang-type">全年基础方 · 天干五运方</text>
+        <text class="fang-name">{{plan.medication.wuyunFang.name}}</text>
+      </view>
+      <view class="fang-body">
+        <view class="fang-item">
+          <text class="item-label">药物组成</text>
+          <text class="item-value composition">{{plan.medication.wuyunFang.composition}}</text>
+        </view>
+        <view class="fang-item">
+          <text class="item-label">功效</text>
+          <text class="item-value">{{plan.medication.wuyunFang.functions}}</text>
+        </view>
+        <view class="fang-item">
+          <text class="item-label">适应症</text>
+          <text class="item-value">{{plan.medication.wuyunFang.indications}}</text>
+        </view>
+        <view class="fang-item">
+          <text class="item-label">用法用量</text>
+          <text class="item-value usage">{{plan.medication.wuyunFang.usage}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 六气方（节气调整） -->
+    <view class="fang-card liuqi-fang" wx:if="{{plan.medication.liuqiFang}}">
+      <view class="fang-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%)">
+        <text class="fang-type">节气调整方 · 地支六气方</text>
+        <text class="fang-name">{{plan.medication.liuqiFang.name}}</text>
+      </view>
+      <view class="fang-body">
+        <view class="fang-item">
+          <text class="item-label">药物组成</text>
+          <text class="item-value composition">{{plan.medication.liuqiFang.composition}}</text>
+        </view>
+        <view class="fang-item">
+          <text class="item-label">功效</text>
+          <text class="item-value">{{plan.medication.liuqiFang.functions}}</text>
+        </view>
+        <view class="fang-item">
+          <text class="item-label">适应症</text>
+          <text class="item-value">{{plan.medication.liuqiFang.indications}}</text>
+        </view>
+        <view class="fang-item">
+          <text class="item-label">用法用量</text>
+          <text class="item-value usage">{{plan.medication.liuqiFang.usage}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 用药提示 -->
+    <view class="tips-card">
+      <text class="tips-title">📋 用药指导</text>
+      <text class="tips-item">1. 五运方全年可间断服用，作为基础调理</text>
+      <text class="tips-item">2. 六气方在对应节气前后7天服用效果最佳</text>
+      <text class="tips-item">3. 两方可在医师指导下交替或合用</text>
+      <text class="tips-item warning">⚠️ 孕妇、儿童及慢性病患者请在医师指导下使用</text>
+    </view>
+  </view>
+
+  <!-- 食疗方案 -->
+  <view class="section diet-section" wx:if="{{plan && plan.diet.wuyunFood}}">
+    <view class="section-header">
+      <text class="section-icon">🥣</text>
+      <text class="section-title">食疗方案</text>
+    </view>
+    
+    <view class="food-card">
+      <view class="food-header" style="background: {{plan.diet.wuyunFood.color}}">
+        <text class="food-name">{{plan.diet.wuyunFood.name}}</text>
+        <text class="food-subtitle">岁谷间谷配方 · 五运调养</text>
+      </view>
+      
+      <view class="food-body">
+        <!-- 食材组成 -->
+        <view class="food-composition">
+          <text class="composition-title">📝 食材组成</text>
+          <view class="food-items">
+            <view class="food-item jun">
+              <view class="item-tag" style="background: {{plan.diet.wuyunFood.color}}">君</view>
+              <text class="item-name">{{plan.diet.wuyunFood.suigu.name}}</text>
+              <text class="item-amount">{{plan.diet.wuyunFood.suigu.amount}}</text>
+              <text class="item-wuxing" style="color: {{plan.diet.wuyunFood.color}}">{{plan.diet.wuyunFood.suigu.wuxing}}·{{plan.diet.wuyunFood.suigu.color}}</text>
+            </view>
+            <view class="food-item chen">
+              <view class="item-tag">臣</view>
+              <text class="item-name">{{plan.diet.wuyunFood.jiangu.name}}</text>
+              <text class="item-amount">{{plan.diet.wuyunFood.jiangu.amount}}</text>
+              <text class="item-wuxing">{{plan.diet.wuyunFood.jiangu.wuxing}}·{{plan.diet.wuyunFood.jiangu.color}}</text>
+            </view>
+            <view class="food-item zuo">
+              <view class="item-tag">佐</view>
+              <text class="item-name">{{plan.diet.wuyunFood.zuoliao.name}}</text>
+              <text class="item-amount">{{plan.diet.wuyunFood.zuoliao.amount}}</text>
+              <text class="item-wuxing">{{plan.diet.wuyunFood.zuoliao.wuxing}}·{{plan.diet.wuyunFood.zuoliao.color}}</text>
+            </view>
+            <view class="food-item shi">
+              <view class="item-tag">使</view>
+              <text class="item-name">{{plan.diet.wuyunFood.shiliao.name}}</text>
+              <text class="item-amount">{{plan.diet.wuyunFood.shiliao.amount}}</text>
+              <text class="item-wuxing">{{plan.diet.wuyunFood.shiliao.wuxing}}·{{plan.diet.wuyunFood.shiliao.color}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 功效主治 -->
+        <view class="food-info">
+          <view class="info-row">
+            <text class="info-label">功效</text>
+            <text class="info-value">{{plan.diet.wuyunFood.functions}}</text>
+          </view>
+          <view class="info-row">
+            <text class="info-label">适用</text>
+            <text class="info-value">{{plan.diet.wuyunFood.indications}}</text>
+          </view>
+        </view>
+
+        <!-- 烹饪方法 -->
+        <view class="cooking-method">
+          <text class="method-title">👨‍🍳 烹饪方法</text>
+          <text class="method-content">{{plan.diet.wuyunFood.cooking}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 食疗提示 -->
+    <view class="tips-card">
+      <text class="tips-title">🥄 食用指导</text>
+      <text class="tips-item">1. 食疗方可长期食用，安全平和</text>
+      <text class="tips-item">2. 建议早餐或晚餐食用，易于吸收</text>
+      <text class="tips-item">3. 体质偏颇者可根据建议适当调整</text>
+      <text class="tips-item">4. 配合药疗方案，效果更佳</text>
+    </view>
+  </view>
+
+  <!-- 生活调养建议 -->
+  <view class="section lifestyle-section" wx:if="{{plan}}">
+    <view class="section-header">
+      <text class="section-icon">🌿</text>
+      <text class="section-title">生活调养</text>
+    </view>
+    
+    <view class="lifestyle-card">
+      <view class="lifestyle-item">
+        <text class="ls-icon">🏃</text>
+        <view class="ls-content">
+          <text class="ls-title">起居运动</text>
+          <text class="ls-desc">{{plan.healthAdvice.yangsheng}}，避免过度劳累</text>
+        </view>
+      </view>
+      
+      <view class="lifestyle-item">
+        <text class="ls-icon">🍽️</text>
+        <view class="ls-content">
+          <text class="ls-title">饮食宜忌</text>
+          <text class="ls-desc">宜食：{{plan.healthAdvice.shiliao}}</text>
+          <text class="ls-warning">忌食：{{plan.healthAdvice.jinji}}</text>
+        </view>
+      </view>
+      
+      <view class="lifestyle-item">
+        <text class="ls-icon">💭</text>
+        <view class="ls-content">
+          <text class="ls-title">情志调养</text>
+          <text class="ls-desc">保持心情舒畅，避免{{plan.healthAdvice.jinji.split('、')[0]}}</text>
+        </view>
+      </view>
+      
+      <view class="lifestyle-item">
+        <text class="ls-icon">⚠️</text>
+        <view class="ls-content">
+          <text class="ls-title">注意事项</text>
+          <text class="ls-desc">当令脏腑：{{plan.healthAdvice.zangfu}}，注意{{plan.healthAdvice.zhengzhuang.split('、')[0]}}的预防</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部声明 -->
+  <view class="footer">
+    <text>本方案仅供参考，实际应用请在专业中医师指导下进行</text>
+    <text>孕妇、儿童及慢性病患者请遵医嘱</text>
+  </view>
+</view>
