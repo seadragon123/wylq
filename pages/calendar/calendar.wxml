@@ -1,0 +1,255 @@
+<view class="container">
+  <view class="header">
+    <text class="title">五运六气年历</text>
+    <text class="subtitle">六十年甲子周期查询</text>
+  </view>
+
+  <!-- 年份范围选择 -->
+  <view class="range-picker">
+    <picker mode="date" fields="year" value="{{startYear}}" bindchange="onStartYearChange">
+      <view class="picker-item">
+        <text class="picker-label">起始年</text>
+        <text class="picker-value">{{startYear}}</text>
+      </view>
+    </picker>
+    <text class="range-sep">至</text>
+    <picker mode="date" fields="year" value="{{endYear}}" bindchange="onEndYearChange">
+      <view class="picker-item">
+        <text class="picker-label">结束年</text>
+        <text class="picker-value">{{endYear}}</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 筛选标签 -->
+  <view class="filter-section">
+    <text class="filter-title">筛选司天之气</text>
+    <scroll-view scroll-x class="filter-scroll">
+      <view class="filter-list">
+        <view class="filter-item {{currentFilter === 'all' ? 'active' : ''}}" bindtap="setFilter" data-type="all">
+          全部
+        </view>
+        <view class="filter-item {{currentFilter === '少阴君火' ? 'active' : ''}}" style="--color: #e74c3c" bindtap="setFilter" data-type="少阴君火">
+          少阴君火
+        </view>
+        <view class="filter-item {{currentFilter === '太阴湿土' ? 'active' : ''}}" style="--color: #d4a574" bindtap="setFilter" data-type="太阴湿土">
+          太阴湿土
+        </view>
+        <view class="filter-item {{currentFilter === '少阳相火' ? 'active' : ''}}" style="--color: #e67e22" bindtap="setFilter" data-type="少阳相火">
+          少阳相火
+        </view>
+        <view class="filter-item {{currentFilter === '阳明燥金' ? 'active' : ''}}" style="--color: #f39c12" bindtap="setFilter" data-type="阳明燥金">
+          阳明燥金
+        </view>
+        <view class="filter-item {{currentFilter === '太阳寒水' ? 'active' : ''}}" style="--color: #3498db" bindtap="setFilter" data-type="太阳寒水">
+          太阳寒水
+        </view>
+        <view class="filter-item {{currentFilter === '厥阴风木' ? 'active' : ''}}" style="--color: #27ae60" bindtap="setFilter" data-type="厥阴风木">
+          厥阴风木
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats-bar">
+    <text class="stats-text">共 {{filteredList.length}} 年</text>
+  </view>
+
+  <!-- 年历列表 -->
+  <view class="calendar-list">
+    <view class="year-card" 
+          wx:for="{{filteredList}}" 
+          wx:key="year"
+          style="border-left-color: {{item.healthAdvice.color}}"
+          bindtap="showDetail"
+          data-year="{{item.year}}">
+      <view class="year-header">
+        <text class="year-num">{{item.year}}</text>
+        <text class="ganzhi">{{item.ganZhi}}</text>
+      </view>
+      
+      <view class="year-content">
+        <view class="info-row">
+          <view class="info-tag wuyun {{item.wuYun.type === '太过' ? 'yang' : 'yin'}}">
+            {{item.wuYun.wuxing}}运{{item.wuYun.type}}
+          </view>
+          <view class="info-tag sitian" style="background: {{item.healthAdvice.color}}20; color: {{item.healthAdvice.color}}">
+            {{item.sitian}}
+          </view>
+        </view>
+        <view class="info-row">
+          <view class="info-tag zhenghua {{item.zhengDui.type === '正化' ? 'zheng' : 'dui'}}">
+            {{item.zhengDui.type}}
+          </view>
+          <view class="info-tag huashu">
+            化数: {{item.huaShu}}
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="load-more" wx:if="{{filteredList.length >= pageSize}}">
+    <text bindtap="loadMore">加载更多</text>
+  </view>
+
+  <!-- 详情弹窗 -->
+  <view class="modal" wx:if="{{showModal}}">
+    <view class="modal-mask" bindtap="closeModal"></view>
+    <view class="modal-content">
+      <view class="modal-header" style="background: {{selectedYearInfo.healthAdvice.color}}">
+        <text class="modal-year">{{selectedYearInfo.year}}年</text>
+        <text class="modal-ganzhi">{{selectedYearInfo.ganZhi}}</text>
+        <view class="close-btn" bindtap="closeModal">×</view>
+      </view>
+      
+      <scroll-view scroll-y class="modal-body">
+        <view class="detail-section">
+          <view class="detail-title">五运六气</view>
+          <view class="detail-grid">
+            <view class="detail-item">
+              <text class="item-label">五运</text>
+              <text class="item-value {{selectedYearInfo.wuYun.type === '太过' ? 'yang' : 'yin'}}">
+                {{selectedYearInfo.wuYun.wuxing}}{{selectedYearInfo.wuYun.type}}
+              </text>
+            </view>
+            <view class="detail-item">
+              <text class="item-label">司天</text>
+              <text class="item-value" style="color: {{selectedYearInfo.healthAdvice.color}}">
+                {{selectedYearInfo.sitian}}
+              </text>
+            </view>
+            <view class="detail-item">
+              <text class="item-label">在泉</text>
+              <text class="item-value">{{selectedYearInfo.zaiquan}}</text>
+            </view>
+            <view class="detail-item">
+              <text class="item-label">化数</text>
+              <text class="item-value">{{selectedYearInfo.huaShu}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="detail-section">
+          <view class="detail-title">气化特征</view>
+          <view class="feature-box {{selectedYearInfo.zhengDui.type === '正化' ? 'zheng' : 'dui'}}">
+            <text class="feature-type">{{selectedYearInfo.zhengDui.type}}</text>
+            <text class="feature-desc">{{selectedYearInfo.zhengDui.desc}}</text>
+          </view>
+        </view>
+
+        <view class="detail-section">
+          <view class="detail-title">养生指导</view>
+          <view class="health-list">
+            <view class="health-line">
+              <text class="line-label">脏腑</text>
+              <text class="line-value">{{selectedYearInfo.healthAdvice.zangfu}}</text>
+            </view>
+            <view class="health-line">
+              <text class="line-label">症状</text>
+              <text class="line-value">{{selectedYearInfo.healthAdvice.zhengzhuang}}</text>
+            </view>
+            <view class="health-line">
+              <text class="line-label">食疗</text>
+              <text class="line-value">{{selectedYearInfo.healthAdvice.shiliao}}</text>
+            </view>
+            <view class="health-line">
+              <text class="line-label">养生</text>
+              <text class="line-value">{{selectedYearInfo.healthAdvice.yangsheng}}</text>
+            </view>
+            <view class="health-line warning">
+              <text class="line-label">禁忌</text>
+              <text class="line-value">{{selectedYearInfo.healthAdvice.jinji}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 五运预测详情 -->
+        <view class="detail-section" wx:if="{{selectedYearInfo.prediction}}">
+          <view class="detail-title">五运预测详情</view>
+          
+          <!-- 化数 -->
+          <view class="pred-block">
+            <view class="pred-block-title">📊 化数</view>
+            <view class="pred-huashu">
+              <text class="huashu-item">生数：{{selectedYearInfo.prediction.huaShu.sheng}}</text>
+              <text class="huashu-item">成数：{{selectedYearInfo.prediction.huaShu.cheng}}</text>
+            </view>
+            <view class="pred-desc">{{selectedYearInfo.prediction.huaShu.desc}}</view>
+          </view>
+
+          <!-- 年份特症 -->
+          <view class="pred-block">
+            <view class="pred-block-title">📅 年份特症</view>
+            <view class="pred-text">{{selectedYearInfo.prediction.yearFeature}}</view>
+          </view>
+
+          <!-- 民病 -->
+          <view class="pred-block">
+            <view class="pred-block-title">🏥 民病预测</view>
+            <view class="pred-text highlight">{{selectedYearInfo.prediction.minBing}}</view>
+          </view>
+
+          <!-- 四季气候 -->
+          <view class="pred-block">
+            <view class="pred-block-title">🌤️ 四季气候</view>
+            <view class="climate-list">
+              <view class="climate-item">
+                <text class="season-tag spring">春</text>
+                <text class="climate-text">{{selectedYearInfo.prediction.climate.spring}}</text>
+              </view>
+              <view class="climate-item">
+                <text class="season-tag summer">夏</text>
+                <text class="climate-text">{{selectedYearInfo.prediction.climate.summer}}</text>
+              </view>
+              <view class="climate-item">
+                <text class="season-tag autumn">秋</text>
+                <text class="climate-text">{{selectedYearInfo.prediction.climate.autumn}}</text>
+              </view>
+              <view class="climate-item">
+                <text class="season-tag winter">冬</text>
+                <text class="climate-text">{{selectedYearInfo.prediction.climate.winter}}</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 物候 -->
+          <view class="pred-block">
+            <view class="pred-block-title">🌿 物候预测</view>
+            <view class="wuhou-item">
+              <text class="wuhou-label">植物：</text>
+              <text class="wuhou-text">{{selectedYearInfo.prediction.wuHou.plants}}</text>
+            </view>
+            <view class="wuhou-item">
+              <text class="wuhou-label">动物：</text>
+              <text class="wuhou-text">{{selectedYearInfo.prediction.wuHou.animals}}</text>
+            </view>
+            <view class="wuhou-item">
+              <text class="wuhou-label">地理：</text>
+              <text class="wuhou-text">{{selectedYearInfo.prediction.wuHou.geography}}</text>
+            </view>
+          </view>
+
+          <!-- 六气病候 -->
+          <view class="pred-block">
+            <view class="pred-block-title">💊 六气病候</view>
+            <view class="binghou-list">
+              <view class="binghou-item">{{selectedYearInfo.prediction.bingHou.season1}}</view>
+              <view class="binghou-item">{{selectedYearInfo.prediction.bingHou.season2}}</view>
+              <view class="binghou-item">{{selectedYearInfo.prediction.bingHou.season3}}</view>
+              <view class="binghou-item">{{selectedYearInfo.prediction.bingHou.season4}}</view>
+              <view class="binghou-item">{{selectedYearInfo.prediction.bingHou.season5}}</view>
+              <view class="binghou-item">{{selectedYearInfo.prediction.bingHou.season6}}</view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="modal-footer">
+        <button class="btn-primary" bindtap="closeModal">确定</button>
+      </view>
+    </view>
+  </view>
+</view>
